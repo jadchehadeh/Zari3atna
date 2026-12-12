@@ -1,11 +1,13 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
+from django.db import transaction
 from .models import UserDetail
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "username", "email", "password"]
+        fields = ["id", "first_name", "last_name", "username", "email", "password"]
+        extra_kwargs = {"password": {"write_only": True, "trim_whitespace": False}}
 
     def create(self, validated_data):
         user = User.objects.create_user(**validated_data)
@@ -19,6 +21,7 @@ class UserDetailSerializer(serializers.ModelSerializer):
         model = UserDetail
         fields = ['user', 'photo']
 
+    @transaction.atomic
     def create(self, validated_data):
         user_data = validated_data.pop('user')
         user = UserSerializer.create(UserSerializer(), validated_data=user_data)

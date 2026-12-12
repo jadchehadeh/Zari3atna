@@ -1,0 +1,315 @@
+{% extends 'landing/base.html' %}
+{% load static %}
+{% block title %}Garden dashboard — ZARI3ATNA Lebanon{% endblock %}
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'assets/css/dashboard.css' %}">{% endblock %}
+{% block mobile_navigation %}
+<nav class="phone-nav" aria-label="Mobile navigation">
+  <a href="{% url 'account' %}"{% if active_tab == 'all' and not detail_post and not viewed_gardener and not composer_open %} aria-current="page"{% endif %}><i class="bi bi-house-door" aria-hidden="true"></i>Feed</a>
+  <a href="{% url 'people' %}"{% if social_tab == 'people' or viewed_gardener %} aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i>People</a>
+  <a class="phone-create" href="{% url 'account' %}?create=1#new-post"{% if composer_open %} aria-current="page"{% endif %}><i class="bi bi-plus-lg" aria-hidden="true"></i>Create</a>
+  <a href="{% url 'chat' %}" data-chat-badge aria-label="Chat{% if unread_chats %}, unread messages{% endif %}"{% if social_tab == 'chat' %} aria-current="page"{% endif %}><i class="bi bi-chat-dots" aria-hidden="true"></i>Chat<span class="phone-chat-dot" aria-hidden="true"{% if not unread_chats %} hidden{% endif %}></span></a>
+  <a href="{% url 'account' %}?tab=mine"{% if activity_view %} aria-current="page"{% endif %}><i class="bi bi-person-circle" aria-hidden="true"></i>Profile</a>
+</nav>
+{% endblock %}
+{% block header %}
+<header class="site-header dashboard-header">
+  <div class="shell header-inner">
+    <a class="brand" href="{% url 'account' %}"><span class="brand-mark"><img src="{% static 'assets/img/ZARI3ATNAAA.png' %}" alt="" width="500" height="500"></span><span>ZARI3ATNA <small>Lebanon</small></span></a>
+    <form class="dashboard-search" method="get" action="{% url 'account' %}">
+      {% if active_tab != 'notifications' %}<input type="hidden" name="tab" value="{{ active_tab }}">{% endif %}
+      <label class="sr-only" for="feed-search">Search community posts</label>
+      <input id="feed-search" type="search" name="q" maxlength="100" value="{{ query }}" placeholder="Search community posts">
+      <button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button>
+    </form>
+    <div class="dashboard-header-actions">
+    <a class="button button-small dashboard-create" href="{% url 'account' %}?tab={{ active_tab }}&amp;q={{ query|urlencode }}&amp;create=1#new-post"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Create</span></a>
+    <a class="dashboard-bell" href="{% url 'chat' %}" data-chat-badge aria-label="Chat{% if unread_chats %}, unread messages{% endif %}">
+      <i class="bi bi-chat-dots" aria-hidden="true"></i><span aria-hidden="true"{% if not unread_chats %} hidden{% endif %}>•</span>
+    </a>
+    <a class="dashboard-bell" href="{% url 'account' %}?tab=notifications" data-notification-count="{% url 'notification-count' %}" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      <span aria-hidden="true"{% if not unread_count %} hidden{% endif %}>{% if unread_count > 99 %}99+{% else %}{{ unread_count }}{% endif %}</span>
+    </a>
+    <details class="dashboard-profile">
+      <summary><span class="dashboard-avatar" aria-hidden="true">{{ profile.first_name|default:profile.username|first|upper }}</span><span class="profile-name">{{ profile.first_name|default:profile.username }}</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+      <div class="profile-menu">
+        <span class="profile-handle">@{{ profile.username }}</span>
+        <a href="{% url 'account' %}?tab=mine">Profile activity</a>
+        <form method="post" action="{% url 'sign-out' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+      </div>
+    </details>
+    </div>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+<main id="main" class="dashboard">
+  <div class="shell dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <nav aria-label="Dashboard navigation">
+        <a href="{% url 'account' %}"{% if active_tab == 'all' and not detail_post %} aria-current="page"{% endif %}><i class="bi bi-house-door" aria-hidden="true"></i> Feed</a>
+        <a href="{% url 'account' %}?tab=sprout"><i class="bi bi-play-btn" aria-hidden="true"></i> Sprouts</a>
+        <a href="{% url 'people' %}"><i class="bi bi-people" aria-hidden="true"></i> Gardeners</a>
+        <a href="{% url 'chat' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Chat</a>
+        <a href="{% url 'account' %}?tab=mine"{% if activity_view %} aria-current="page"{% endif %}><i class="bi bi-person-circle" aria-hidden="true"></i> Profile activity</a>
+        <a href="{% url 'landing-page' %}#guides"><i class="bi bi-book" aria-hidden="true"></i> Planting guides</a>
+        <a href="#my-garden"><i class="bi bi-flower1" aria-hidden="true"></i> My garden</a>
+        <a href="{% url 'landing-page' %}#marketplace"><i class="bi bi-basket" aria-hidden="true"></i> Marketplace</a>
+      </nav>
+    </aside>
+
+    <section class="dashboard-feed" aria-labelledby="feed-title">
+      <div class="feed-intro">
+        <p class="eyebrow">Your garden dashboard</p>
+        {% if notification_list %}
+          <h1 id="feed-title">Notifications</h1>
+        {% elif viewed_gardener %}
+          <h1 id="feed-title">{{ viewed_gardener.display_name }}</h1>
+          <p>@{{ viewed_gardener.username }}</p>
+          {% if viewed_gardener.pk != profile.id %}
+            <div class="actions">
+              <a class="button button-small" href="{% url 'chat-thread' viewed_gardener.pk %}">Message</a>
+              <form method="post" action="{% url 'follow-gardener' viewed_gardener.pk %}">
+                {% csrf_token %}<input type="hidden" name="origin" value="profile">
+                <button class="button button-small button-quiet" type="submit" name="action" value="{% if viewer_follows %}unfollow{% else %}follow{% endif %}">{% if viewer_follows %}Unfollow{% else %}Follow{% endif %}</button>
+              </form>
+            </div>
+          {% endif %}
+        {% elif activity_view %}
+          <h1 id="feed-title">Profile activity</h1>
+          <p>@{{ profile.username }} · Your posts, likes, and private saved posts.</p>
+        {% else %}
+          <h1 id="feed-title">Community feed</h1>
+          <p>Welcome, {{ profile.first_name|default:profile.username }}. Share what’s growing, ask a plant question, or post a Sprout.</p>
+        {% endif %}
+      </div>
+      {% for message in messages %}<p class="feed-notice" role="status">{{ message }}</p>{% endfor %}
+      {% if notification_list %}
+        {% include 'landing/notifications.html' %}
+      {% else %}
+      {% if detail_post %}
+        <p class="feed-back"><a href="{{ feed_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ back_label }}</a></p>
+      {% else %}
+        {% if composer_open %}
+        <section class="dashboard-panel feed-composer" id="new-post" aria-labelledby="new-post-title">
+          <h2 id="new-post-title">Create a post</h2>
+          <form method="post" action="{% url 'account' %}?tab={{ active_tab }}&amp;q={{ query|urlencode }}&amp;create=1#new-post" enctype="multipart/form-data" class="community-form" data-post-composer>
+            {% csrf_token %}
+            {{ post_form.non_field_errors }}
+            <fieldset class="post-kind">
+              <legend>{{ post_form.kind.label }}</legend>
+              <div class="post-kind-options">{{ post_form.kind }}</div>
+              {{ post_form.kind.errors }}
+            </fieldset>
+            <div class="field">{{ post_form.title.label_tag }}{{ post_form.title }}{{ post_form.title.errors }}</div>
+            <div class="field">{{ post_form.caption.label_tag }}{{ post_form.caption }}{{ post_form.caption.errors }}</div>
+            <div class="field post-attachment">
+              <label for="{{ post_form.media.id_for_label }}" data-attachment-label>Photo or video</label>
+              {{ post_form.media }}
+              <small data-attachment-hint>{{ post_form.media.help_text }}</small>
+              {{ post_form.media.errors }}
+            </div>
+            <div class="composer-actions">
+              <button class="button button-small" type="submit">Publish</button>
+              <a class="button button-small button-quiet" href="{% url 'account' %}?tab={{ active_tab }}&amp;q={{ query|urlencode }}">Cancel</a>
+            </div>
+          </form>
+        </section>
+        {% endif %}
+      {% if not viewed_gardener %}
+      <nav class="feed-tabs" aria-label="Filter community posts">
+        {% for key, label, icon in feed_tabs %}
+          <a href="{% url 'account' %}?tab={{ key }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"{% if key == active_tab %} aria-current="page"{% endif %}><i class="bi {{ icon }}" aria-hidden="true"></i> {{ label }}</a>
+        {% endfor %}
+      </nav>
+      {% if active_tab == 'all' and not query %}
+        <p class="feed-notice">Your interests, interactions, and follows shape this feed, with new gardeners and topics mixed in.</p>
+      {% endif %}
+      {% endif %}
+      {% endif %}
+      {% if query %}
+        <div class="feed-results"><p>Results for “{{ query }}”</p><a href="{% url 'account' %}?tab={{ active_tab }}">Clear search</a></div>
+      {% endif %}
+      {% if selected_tag and not detail_post %}
+        <form class="tag-interest" method="post" action="{% url 'tag-interest' %}">
+          {% csrf_token %}<input type="hidden" name="tag" value="{{ selected_tag }}">
+          <button class="button button-small button-quiet" type="submit" name="action" value="{% if interested_in_tag %}unfollow{% else %}follow{% endif %}">{% if interested_in_tag %}Unfollow{% else %}Follow{% endif %} #{{ selected_tag }}</button>
+        </form>
+      {% endif %}
+      <div class="feed-posts" data-feed-posts>
+        {% for post in posts %}
+          <article class="feed-post feed-post-{{ post.kind }}" id="post-{{ post.pk }}">
+            <header class="post-meta">
+              <span class="dashboard-avatar" aria-hidden="true">{{ post.author_username|first|upper }}</span>
+              <div><strong>{% if post.demo_image %}@{{ post.author_username }}{% else %}<a href="{% url 'account' %}?gardener={{ post.author_id }}">@{{ post.author_username }}</a>{% endif %}</strong><small>{% if post.repost_of %}Reposted{% else %}{{ post.get_kind_display }}{% endif %} · <a href="{% url 'account' %}?post={{ post.pk }}&amp;tab={{ active_tab }}{% if feed_key %}&amp;feed={{ feed_key }}{% endif %}{% if page %}&amp;page={{ page.number }}{% endif %}{% if viewed_gardener %}&amp;gardener={{ viewed_gardener.pk }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ post.created_at|timesince }} ago</a></small></div>
+              {% if post.demo_image %}
+                <span class="demo-post-label">Demo post</span>
+              {% elif post.author_id != profile.id %}
+                <form method="post" action="{% url 'post-action' post.pk %}" class="post-follow" data-feed-action>
+                  {% include 'landing/feed_action_fields.html' %}
+                  <button type="submit" name="action" data-follow-author="{{ post.author_id }}" value="{% if post.following %}unfollow{% else %}follow{% endif %}">{% if post.following %}Unfollow{% else %}Follow{% endif %}</button>
+                </form>
+              {% endif %}
+            </header>
+            {% with source=post.repost_of|default:post %}
+            {% if post.repost_of %}
+              <p class="repost-source"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Original by <a href="{% url 'account' %}?post={{ source.pk }}">@{{ source.author_username }}</a>{% if source.demo_image %} · Demo post{% endif %}</p>
+            {% endif %}
+            {% if source.demo_image %}
+              <div class="post-image"><img src="{% static source.demo_image %}" alt="{{ source.demo_image_alt }}" loading="lazy"></div>
+            {% elif source.media %}
+              <div class="post-image">
+                {% if source.kind == 'sprout' %}
+                  <video controls playsinline preload="metadata" aria-label="Sprout by {{ source.author_username }}"><source src="{% url 'post-media' source.pk %}" type="{{ source.media_type }}"></video>
+                {% else %}
+                  <img src="{% url 'post-media' source.pk %}" alt="Garden photo shared by {{ source.author_username }}" loading="lazy">
+                {% endif %}
+              </div>
+            {% endif %}
+            <div class="post-copy">
+              {% if source.title %}<h2>{{ source.title }}</h2>{% endif %}<p>{{ source.caption|linebreaksbr }}</p>
+              {% if source.hashtags.all %}
+                <div class="post-tags">{% for tag in source.hashtags.all %}<a href="{% url 'account' %}?q=%23{{ tag.name|urlencode }}">#{{ tag.name }}</a>{% endfor %}</div>
+              {% endif %}
+            </div>
+            <div class="post-actions">
+              <form method="post" action="{% url 'post-action' post.pk %}" data-feed-action>
+                {% include 'landing/feed_action_fields.html' %}
+                <button type="submit" name="action" value="{% if post.liked %}unlike{% else %}like{% endif %}" aria-pressed="{{ post.liked|yesno:'true,false' }}"><i class="bi {% if post.liked %}bi-heart-fill{% else %}bi-heart{% endif %}" aria-hidden="true"></i> Like <span data-like-count>{{ post.like_count }}</span></button>
+              </form>
+              <a href="{% url 'account' %}?post={{ post.pk }}&amp;tab={{ active_tab }}{% if feed_key %}&amp;feed={{ feed_key }}{% endif %}{% if page %}&amp;page={{ page.number }}{% endif %}{% if viewed_gardener %}&amp;gardener={{ viewed_gardener.pk }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}#comments"><i class="bi bi-chat" aria-hidden="true"></i> Comments <span>{{ post.comment_count }}</span></a>
+              <form method="post" action="{% url 'post-action' post.pk %}" data-feed-action>
+                {% include 'landing/feed_action_fields.html' %}
+                <button type="submit" name="action" value="{% if post.saved %}unsave{% else %}save{% endif %}" aria-pressed="{{ post.saved|yesno:'true,false' }}"><i class="bi {% if post.saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}" aria-hidden="true"></i> Save</button>
+              </form>
+              <a href="{% url 'account' %}?post={{ post.pk }}" data-copy-post><i class="bi bi-link-45deg" aria-hidden="true"></i> Copy link</a>
+              {% if source.author_id != profile.id and post.author_id != profile.id %}
+                <form method="post" action="{% url 'post-action' post.pk %}">
+                  {% include 'landing/feed_action_fields.html' %}
+                  <button type="submit" name="action" value="repost"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Repost</button>
+                </form>
+              {% endif %}
+              {% if post.author_id == profile.id %}
+                <details class="delete-post">
+                  <summary>Delete</summary>
+                  <form method="post" action="{% url 'post-action' post.pk %}">
+                    {% include 'landing/feed_action_fields.html' %}
+                    <button type="submit" name="action" value="delete-post">Confirm delete</button>
+                  </form>
+                </details>
+              {% endif %}
+            </div>
+            {% endwith %}
+            <p class="feed-action-error" data-feed-action-error role="alert" hidden></p>
+            <span class="sr-only" data-share-status role="status"></span>
+            {% if detail_post and post.author_id == profile.id and not post.repost_of %}
+              <details class="edit-caption"{% if text_form.errors %} open{% endif %}>
+                <summary>Edit post</summary>
+                <form class="community-form" method="post" action="{% url 'post-action' post.pk %}">
+                  {% include 'landing/feed_action_fields.html' %}
+                  <div class="field">
+                    <label for="edit-title-{{ post.pk }}">Title</label>
+                    <input id="edit-title-{{ post.pk }}" name="title" type="text" maxlength="120" value="{% if text_form.is_bound %}{{ text_form.title.value|default_if_none:'' }}{% else %}{{ post.title }}{% endif %}" {% if post.title %}required{% endif %}>
+                    {{ text_form.title.errors }}
+                  </div>
+                  <div class="field">
+                    <label for="edit-caption-{{ post.pk }}">Description</label>
+                    <textarea id="edit-caption-{{ post.pk }}" name="caption" rows="3" maxlength="2000" required>{% if text_form.is_bound %}{{ text_form.caption.value|default_if_none:'' }}{% else %}{{ post.caption }}{% endif %}</textarea>
+                    {{ text_form.caption.errors }}
+                  </div>
+                  <button class="button button-small" type="submit" name="action" value="edit-post">Save changes</button>
+                </form>
+              </details>
+            {% endif %}
+            {% if detail_post %}
+              <section class="post-comments" id="comments" aria-labelledby="comments-heading">
+                <h2 id="comments-heading">Comments</h2>
+                <form class="community-form" method="post" action="{% url 'post-action' post.pk %}">
+                  {% include 'landing/feed_action_fields.html' %}
+                  <div class="field"><label for="{{ comment_form.body.id_for_label }}">Add a comment</label>{{ comment_form.body }}{{ comment_form.body.errors }}</div>
+                  <button class="button button-small" type="submit" name="action" value="comment">Post comment</button>
+                </form>
+                {% for comment in comments %}
+                  <article class="feed-comment" id="comment-{{ comment.pk }}">
+                    <strong>@{{ comment.author_username }}</strong> <small>{{ comment.created_at|timesince }} ago</small>
+                    <p>{{ comment.body|linebreaksbr }}</p>
+                    {% if comment.author_id == profile.id %}
+                      <form method="post" action="{% url 'post-action' post.pk %}">
+                        {% include 'landing/feed_action_fields.html' %}
+                        <input type="hidden" name="comment_id" value="{{ comment.pk }}">
+                        <button class="text-button" type="submit" name="action" value="delete-comment">Delete comment</button>
+                      </form>
+                    {% endif %}
+                  </article>
+                {% empty %}<p>No comments yet.</p>{% endfor %}
+                {% if comments.has_other_pages %}
+                  <nav class="feed-pagination" aria-label="Comment pages">
+                    {% if comments.has_previous %}<a href="?post={{ post.pk }}&amp;tab={{ active_tab }}&amp;q={{ query|urlencode }}&amp;comments={{ comments.previous_page_number }}#comments">Previous</a>{% endif %}
+                    {% if comments.has_next %}<a href="?post={{ post.pk }}&amp;tab={{ active_tab }}&amp;q={{ query|urlencode }}&amp;comments={{ comments.next_page_number }}#comments">More comments</a>{% endif %}
+                  </nav>
+                {% endif %}
+              </section>
+            {% endif %}
+          </article>
+          {% if forloop.counter == 3 and gardener_suggestions %}
+            <section class="dashboard-panel feed-suggestions" data-feed-suggestions="suggestions-{{ page.number }}">
+              <div class="suggestion-heading"><h2>Gardeners to discover</h2><a href="{% url 'people' %}">Find more</a></div>
+              <div class="people-grid">{% for gardener in gardener_suggestions %}{% include 'landing/gardener_card.html' with origin='feed' %}{% endfor %}</div>
+            </section>
+          {% endif %}
+        {% empty %}
+          <div class="dashboard-panel">
+            {% if query %}<h2>No matching posts</h2><p>Try a different search or <a href="{% url 'account' %}">browse the feed</a>.</p>
+            {% elif active_tab == 'saved' %}<h2>No saved posts yet</h2><p>Save a post to find it here later. Your saved posts are private.</p>
+            {% elif active_tab == 'liked' %}<h2>No liked posts yet</h2><p>Posts you like will appear here.</p>
+            {% elif active_tab == 'mine' %}<h2>You haven’t posted yet</h2><p>Use Create to share your first post, question, or Sprout.</p>
+            {% elif active_tab == 'following' %}<h2>No posts from gardeners you follow</h2><p>Follow a gardener from a post to see their updates here.</p>
+            {% elif active_tab == 'sprout' %}<h2>No Sprouts yet</h2><p>Create a post and choose Sprout video to share the first one.</p>
+            {% else %}<h2>No posts here yet</h2><p>Share a garden update or ask the community a plant question.</p>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if page %}
+        <div class="feed-end" data-feed-end>
+          {% if page.has_next %}
+            <a class="button button-quiet" data-load-more href="?tab={{ active_tab }}&amp;q={{ query|urlencode }}{% if feed_key %}&amp;feed={{ feed_key }}{% endif %}{% if viewed_gardener %}&amp;gardener={{ viewed_gardener.pk }}{% endif %}&amp;page={{ page.next_page_number }}">Load more posts <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
+          {% else %}
+            <p>You’re all caught up.</p>
+            <a class="button button-quiet" href="?tab={{ active_tab }}&amp;q={{ query|urlencode }}{% if viewed_gardener %}&amp;gardener={{ viewed_gardener.pk }}{% endif %}"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh feed</a>
+          {% endif %}
+        </div>
+        <p class="feed-load-status" data-feed-load-status role="status"></p>
+      {% endif %}
+      {% endif %}
+    </section>
+
+    <aside class="dashboard-tools" aria-label="Garden tools and links">
+      <section class="dashboard-panel" aria-labelledby="interests-title">
+        <h2 id="interests-title">Explore interests</h2>
+        {% if my_interests %}
+          <p>Hashtags you follow</p>
+          <div class="post-tags">{% for interest in my_interests %}<a href="{% url 'account' %}?q=%23{{ interest.tag.name|urlencode }}">#{{ interest.tag.name }}</a>{% endfor %}</div>
+        {% endif %}
+        <div class="post-tags"><a href="{% url 'account' %}?q=%23plantcare">#plantcare</a><a href="{% url 'account' %}?q=%23balconygarden">#balconygarden</a><a href="{% url 'account' %}?q=%23watering">#watering</a><a href="{% url 'account' %}?q=%23harvest">#harvest</a></div>
+      </section>
+      <section class="dashboard-panel" id="my-garden" aria-labelledby="my-garden-title">
+        <h2 id="my-garden-title">My garden</h2>
+        <a class="garden-tool" href="{% url 'landing-page' %}#planner"><i class="bi bi-check2-square" aria-hidden="true"></i><span><strong>Planting checklist</strong><small>Get ready for planting</small></span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        <div class="garden-tool"><i class="bi bi-droplet" aria-hidden="true"></i><span><strong>Watering log</strong><small>Planned</small></span></div>
+        <div class="garden-tool"><i class="bi bi-graph-up" aria-hidden="true"></i><span><strong>Growth journal</strong><small>Planned</small></span></div>
+      </section>
+      <section class="dashboard-panel sprout-panel" aria-labelledby="sprout-title">
+        <span class="feature-icon"><i class="bi bi-play-btn" aria-hidden="true"></i></span>
+        <h2 id="sprout-title">Sprouts</h2>
+        <p>Short plant videos for quick tips, garden tours, and before-and-after growth.</p>
+        <a href="{% url 'account' %}?tab=sprout">Watch Sprouts <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </section>
+      <section class="dashboard-panel" aria-labelledby="market-title">
+        <h2 id="market-title">Marketplace</h2>
+        <p>Plants, seeds, equipment, and local harvests.</p>
+        <a href="{% url 'landing-page' %}#marketplace">View marketplace preview <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </section>
+    </aside>
+  </div>
+</main>
+{% endblock %}

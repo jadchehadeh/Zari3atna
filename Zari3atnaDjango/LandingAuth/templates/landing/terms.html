@@ -1,0 +1,38 @@
+{% extends 'landing/base.html' %}
+{% block title %}Terms and Conditions — ZARI3ATNA Lebanon{% endblock %}
+{% block content %}
+<main id="main" class="shell section terms-page">
+  <h1>Terms and Conditions</h1>
+  <p class="lede">These terms cover your account and use of ZARI3ATNA Lebanon, a gardening website developed by Jad Chehade.</p>
+  <div class="terms-copy">
+    <section>
+      <h2>Accounts</h2>
+      <p>Use accurate information when creating your account. Keep your password private and only access accounts you are authorized to use. You can read these terms without signing in.</p>
+    </section>
+    <section>
+      <h2>Community conduct</h2>
+      <p>When community features become available, treat other gardeners with respect. Do not harass, threaten, impersonate, mislead, or post spam. Share only content you have permission to post, and do not disclose someone else’s private information without consent. We may remove content or restrict accounts that break these rules.</p>
+    </section>
+    <section>
+      <h2>Growing advice</h2>
+      <p>Growing guides and community suggestions are for general information. Conditions vary by plant and location. Check product instructions and seek qualified advice when a suggestion involves a safety risk.</p>
+    </section>
+    <section>
+      <h2>Marketplace</h2>
+      <p>Listings and transactions are in development. The site currently takes no marketplace orders or payments. When listings open, sellers must describe items accurately and follow applicable rules for the goods they offer. Buyers should review the item, price, and pickup or delivery details before committing to a purchase.</p>
+    </section>
+    <section>
+      <h2>Account information</h2>
+      <p>Signup collects your name, username, email address, and optional profile photo. The site stores your password as a hash and uses a session cookie to keep you signed in. The planting checklist can save progress locally in your browser.</p>
+    </section>
+    <section>
+      <h2>Changes and rights</h2>
+      <p>Features may change as the site develops. Review this page for updates before using new features. These terms do not limit any rights that applicable law gives you.</p>
+    </section>
+  </div>
+  <div class="actions">
+    {% include 'landing/account_link.html' %}
+    {% if not request.session.garden_account %}<a class="button button-quiet" href="{% url 'sign-in' %}">Log in</a>{% endif %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% csrf_token %}
+<input type="hidden" name="tab" value="{{ active_tab }}">
+<input type="hidden" name="q" value="{{ query }}">
+{% if page %}<input type="hidden" name="page" value="{{ page.number }}">{% endif %}
+{% if feed_key %}<input type="hidden" name="feed" value="{{ feed_key }}">{% endif %}
+{% if viewed_gardener %}<input type="hidden" name="gardener" value="{{ viewed_gardener.pk }}">{% endif %}
+{% if detail_post %}<input type="hidden" name="detail" value="1">{% endif %}

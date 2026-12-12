@@ -1,0 +1,15 @@
+<article class="gardener-card">
+  <a class="gardener-name" href="{% url 'account' %}?gardener={{ gardener.pk }}">
+    <span class="dashboard-avatar" aria-hidden="true">{{ gardener.display_name|first|upper }}</span>
+    <span><strong>{{ gardener.display_name }}</strong><small>@{{ gardener.username }}</small></span>
+  </a>
+  <div class="gardener-actions">
+    <form method="post" action="{% url 'follow-gardener' gardener.pk %}" data-feed-action>
+      {% csrf_token %}
+      <input type="hidden" name="origin" value="{{ origin }}">
+      <button type="submit" name="action" data-follow-author="{{ gardener.pk }}" value="{% if gardener.following %}unfollow{% else %}follow{% endif %}">{% if gardener.following %}Unfollow{% else %}Follow{% endif %}</button>
+    </form>
+    <a href="{% url 'chat-thread' gardener.pk %}">Message</a>
+  </div>
+  <p class="feed-action-error" data-feed-action-error role="alert" hidden></p>
+</article>

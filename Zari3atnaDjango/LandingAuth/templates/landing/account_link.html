@@ -1,0 +1,5 @@
+{% if request.session.garden_account %}
+  <a class="button {{ button_style }}" href="{% url 'account' %}">Open my dashboard <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+{% else %}
+  <a class="button {{ button_style }}" href="{% url 'user-auth-registration' %}">Create an account <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+{% endif %}

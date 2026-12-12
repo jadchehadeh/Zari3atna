@@ -1,16 +1,15 @@
-# zari3atna
+# ZARI3ATNA Lebanon mobile app
 
-A new Flutter project.
+The Flutter app loads the same responsive Django experience as the website. Both use the same accounts, feed, media, profiles, interests, and conversations.
 
-## Getting Started
+## Run on Android locally
 
-This project is a starting point for a Flutter application.
+Start the Django web server on port 8000 and the account API on port 8001. With an emulator or USB-connected test phone visible in `adb devices`, run these commands from this folder.
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+adb reverse tcp:8000 tcp:8000
+flutter pub get
+flutter run
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The debug app opens `http://localhost:8000/account/`. For a hosted build, pass the HTTPS site using `--dart-define=ZARI3ATNA_URL=https://your-domain.example`. iOS builds require Flutter and Xcode on macOS.

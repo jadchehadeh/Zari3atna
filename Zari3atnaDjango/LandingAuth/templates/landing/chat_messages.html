@@ -1,0 +1,9 @@
+<div class="chat-messages" data-chat-messages{% if not older %} data-chat-refresh="{% url 'chat-thread' partner.pk %}?fragment=1"{% endif %} data-last-message="{{ last_message_id }}" aria-label="Messages">
+  {% for note in chat_messages %}
+    <div class="chat-message{% if note.sender_id == profile.id %} chat-mine{% endif %}">
+      <small>{% if note.sender_id == profile.id %}You{% else %}{{ partner.display_name }}{% endif %} · {{ note.sent_at|date:"M j, g:i a" }}</small>
+      <p>{{ note.body|linebreaksbr }}</p>
+    </div>
+  {% empty %}<p>No messages yet.</p>{% endfor %}
+  <div id="latest-message"></div>
+</div>

@@ -1,0 +1,46 @@
+{% extends 'landing/account.html' %}
+{% block title %}Chat — ZARI3ATNA Lebanon{% endblock %}
+{% block content %}
+<main id="main" class="dashboard">
+  <section class="shell section social-page" aria-labelledby="chat-title">
+    <nav class="feed-tabs social-nav" aria-label="Community navigation">
+      <a href="{% url 'account' %}"><i class="bi bi-house-door" aria-hidden="true"></i> Feed</a>
+      <a href="{% url 'people' %}"><i class="bi bi-people" aria-hidden="true"></i> Gardeners</a>
+      <a href="{% url 'chat' %}" aria-current="page"><i class="bi bi-chat-dots" aria-hidden="true"></i> Chat</a>
+    </nav>
+    <h1 id="chat-title">Chat</h1>
+    <div class="chat-layout">
+      <aside class="dashboard-panel chat-inbox" aria-label="Conversations">
+        <h2>Conversations</h2>
+        <a class="button button-small" href="{% url 'people' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> New message</a>
+        {% for thread in threads %}
+          <a class="chat-thread" href="{% url 'chat-thread' thread.member.pk %}#latest-message"{% if partner.pk == thread.member.pk %} aria-current="page"{% endif %}>
+            <span class="dashboard-avatar" aria-hidden="true">{{ thread.member.display_name|first|upper }}</span>
+            <span>{{ thread.member.display_name }}{% if thread.unread %}<small>New message</small>{% endif %}</span>
+          </a>
+        {% empty %}<p>Your conversations will appear here.</p>{% endfor %}
+      </aside>
+      <section class="dashboard-panel chat-conversation" aria-label="Private conversation">
+        {% if partner %}
+          <h2><a href="{% url 'account' %}?gardener={{ partner.pk }}">{{ partner.display_name }}</a></h2>
+          {% if has_older %}<a class="chat-older" href="?before={{ chat_messages.0.pk }}">Older messages</a>{% endif %}
+          {% if older %}<a class="chat-older" href="{% url 'chat-thread' partner.pk %}#latest-message">Latest messages</a>{% endif %}
+          {% include 'landing/chat_messages.html' %}
+          <form class="community-form chat-composer" method="post" action="{% url 'chat-thread' partner.pk %}">
+            {% csrf_token %}
+            <div class="field">
+              <label for="message-body">Message</label>
+              <textarea id="message-body" name="body" rows="2" maxlength="2000" placeholder="Write a message" required>{{ draft }}</textarea>
+            </div>
+            {% if message_error %}<p class="form-alert" role="alert">{{ message_error }}</p>{% endif %}
+            <button class="button button-small" type="submit">Send <i class="bi bi-send" aria-hidden="true"></i></button>
+          </form>
+        {% else %}
+          <h2>Start a conversation</h2>
+          <p>Find another gardener to chat privately, or open a conversation from your inbox.</p>
+        {% endif %}
+      </section>
+    </div>
+  </section>
+</main>
+{% endblock %}

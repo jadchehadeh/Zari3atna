@@ -1,200 +1,43 @@
-
-<!DOCTYPE html>
+{% extends 'landing/base.html' %}
 {% load static %}
-<html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-
-  <title>ZARI3ATNA - REGISTER</title>
-  <meta content="" name="description">
-  <meta content="" name="keywords">
-
-  <!-- Favicons -->
-  <link href="{%static 'assets/img/zari3atna-favicon.png '%}" rel="icon">
-  <link href="{%static 'assets/img/apple-touch-icon.png '%}" rel="apple-touch-icon">
-
-  <!-- Google Fonts -->
-  <link href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
-
-  <!-- Vendor CSS Files -->
-  <link href="{%static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-  <link href="{%static 'assets/vendor/bootstrap-icons/bootstrap-icons.css'%}" rel="stylesheet">
-  <link href="{%static 'assets/vendor/boxicons/css/boxicons.min.css '%}" rel="stylesheet">
-  <link href="{%static 'assets/vendor/quill/quill.snow.css '%}" rel="stylesheet">
-  <link href="{%static 'assets/vendor/quill/quill.bubble.css'%}" rel="stylesheet">
-  <link href="{%static 'assets/vendor/remixicon/remixicon.css'%}" rel="stylesheet">
-  <link href="{%static 'assets/vendor/simple-datatables/style.css '%}" rel="stylesheet">
-
-  <!-- Template Main CSS File -->
-  <link href="assets/css/style.css" rel="stylesheet">
-
-  <style>
-    body {
-      background-color: #f8f9fa;
-    }
-
-    .register-section {
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.1);
-      padding: 30px;
-      max-width: 900px;
-      width: 100%;
-    }
-
-    .logo img {
-      width: 150px;
-      height: 150px;
-    }
-
-    .form-container {
-      width: 100%;
-    }
-
-    .form-title {
-      font-weight: bold;
-      font-size: 1.5rem;
-    }
-
-    .form-subtitle {
-      color: #6c757d;
-      font-size: 0.875rem;
-      margin-bottom: 20px;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    .form-control {
-      border-radius: 5px;
-    }
-
-    .btn-primary {
-      background-color: #28a745;
-      border-color: #28a745;
-      transition: background-color 0.3s ease;
-    }
-
-    .btn-primary:hover {
-      background-color: #218838;
-      border-color: #1e7e34;
-    }
-
-    .form-check-label a {
-      color: #28a745;
-      text-decoration: none;
-    }
-
-    .form-check-label a:hover {
-      text-decoration: underline;
-    }
-
-    .credits {
-      font-size: 0.875rem;
-      color: #6c757d;
-    }
-  </style>
-
-  
-</head>
-
-<body>
-
-  <main>
-    <div class="container d-flex flex-column align-items-center justify-content-center min-vh-100">
-
-      <section class="register-section">
-        <div class="d-flex justify-content-center mb-4">
-          <img src="{% static 'assets/img/ZARI3ATNAAA.png '%}" alt="Logo" class="logo">
+{% block title %}Create an account — ZARI3ATNA Lebanon{% endblock %}
+{% block content %}
+<main id="main" class="shell signup-layout">
+  <aside class="signup-photo">
+    <img src="{% static 'assets/img/Green fingers.png' %}" alt="Green World, Green Fingers. ZARI3ATNA artwork showing a young plant held in a gardener’s hands." width="500" height="1000">
+  </aside>
+  <section class="signup-content" aria-labelledby="signup-title">
+    <a class="back-link" href="{% url 'landing-page' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to home</a>
+    {% if registered %}
+      <h1 id="signup-title">You’re in.</h1>
+      <p class="lede">Your ZARI3ATNA Lebanon account has been created.</p>
+      <a class="button" href="{% url 'sign-in' %}">Log in <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+    {% else %}
+      <h1 id="signup-title">Create your account.</h1>
+      <form class="signup-form" method="post" action="{% url 'user_registrations' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+          {% for field in form %}
+            {% if field.name != 'accept_terms' %}
+            <div class="field{% if field.name != 'firstName' and field.name != 'lastName' %} field-wide{% endif %}">
+              {{ field.label_tag }}
+              {{ field }}
+              {% if field.help_text %}<small id="{{ field.auto_id }}_hint">{{ field.help_text }}</small>{% endif %}
+              {{ field.errors }}
+            </div>
+            {% endif %}
+          {% endfor %}
         </div>
-        <h5 class="text-center form-title text-success">Create an Account</h5>
-        <p class="text-center form-subtitle">Enter your personal details to create an account</p>
- {% comment %} start of the form we need to manage with api {% endcomment %}
- <form class="form-container needs-validation" method="POST" action="{% url 'user_registrations' %}" enctype="multipart/form-data" novalidate>
-  {% csrf_token %}
-  <div class="row">
-      <div class="col-md-6 form-group">
-          <label for="firstName" class="form-label text-success">First Name</label>
-          <input type="text" name="firstName" class="form-control" id="firstName" required>
-          <div class="invalid-feedback">Please, enter your first name!</div>
-      </div>
-      <div class="col-md-6 form-group">
-          <label for="lastName" class="form-label text-success">Last Name</label>
-          <input type="text" name="lastName" class="form-control" id="lastName" required>
-          <div class="invalid-feedback">Please, enter your last name!</div>
-      </div>
-      <div class="col-md-12 form-group">
-          <label for="yourEmail" class="form-label text-success">Your Email</label>
-          <input type="email" name="email" class="form-control" id="yourEmail" required>
-          <div class="invalid-feedback">Please enter a valid email address!</div>
-      </div>
-  </div>
-
-  <div class="row">
-      <div class="col-md-6 form-group">
-          <label for="yourUsername" class="form-label text-success">Username</label>
-          <div class="input-group has-validation">
-              <span class="input-group-text" id="inputGroupPrepend">@</span>
-              <input type="text" name="userName" class="form-control" id="yourUsername" required>
-              <div class="invalid-feedback">Please choose a username.</div>
-          </div>
-      </div>
-
-      <div class="col-md-6 form-group">
-          <label for="yourPassword" class="form-label text-success">Password</label>
-          <input type="password" name="passWord" class="form-control" id="yourPassword" required>
-          <div class="invalid-feedback">Please enter your password!</div>
-      </div>
-  </div>
-
-  <div class="form-group">
-      <label for="profilePicture" class="form-label text-success">Profile Picture</label>
-      <input type="file" name="profilePicture" class="form-control" id="profilePicture" accept="image/*" required>
-      <div class="invalid-feedback">Please upload a profile picture!</div>
-  </div>
-
-  <div class="form-group form-check mb-4">
-      <input class="form-check-input" name="cmbTerms" type="checkbox" value="" id="acceptTerms" required>
-      <label class="form-check-label" for="acceptTerms">I agree and accept the <a href="#">terms and conditions</a></label>
-      <div class="invalid-feedback">You must agree before submitting.</div>
-  </div>
-
-  <div class="form-group">
-      <button class="btn btn-primary w-100" type="submit">Create Account</button>
-  </div>
-  <div class="form-group text-center mt-3">
-      <p class="small mb-0">Already have an account? <a href="pages-login.html">Log in</a></p>
-  </div>
-</form>
-
-
-        <div class="credits text-center mt-4">
-          Copy Right <a href=""> &COPY; ZARI3ATNA</a>
+        <div class="terms-consent">
+          <p><a href="{% url 'terms' %}" target="_blank" rel="noopener">Read the Terms and Conditions (opens in a new tab)</a></p>
+          <label for="{{ form.accept_terms.id_for_label }}">{{ form.accept_terms }} I accept the Terms and Conditions.</label>
+          {{ form.accept_terms.errors }}
         </div>
-      </section>
-
-    </div>
-  </main><!-- End #main -->
-
-  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
-
-  <!-- Vendor JS Files -->
-  <script src="{%static 'assets/vendor/apexcharts/apexcharts.min.js'%}"></script>
-  <script src="{%static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js'%}"></script>
-  <script src="{%static 'assets/vendor/chart.js/chart.umd.js'%}"></script>
-  <script src="{%static 'assets/vendor/echarts/echarts.min.js'%}"></script>
-  <script src="{%static 'assets/vendor/quill/quill.min.js'%}"></script>
-  <script src="{%static 'assets/vendor/simple-datatables/simple-datatables.js'%}"></script>
-  <script src="{%static 'assets/vendor/tinymce/tinymce.min.js'%}"></script>
-  <script src="{%static 'assets/vendor/php-email-form/validate.js'%}"></script>
-
-  <!-- Template Main JS File -->
-  <script src="{% static 'assets/js/main.js' %}"></script>
-
-</body>
-
-</html>
+        <button class="button" type="submit">Create account <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{% url 'sign-in' %}">Log in</a></p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

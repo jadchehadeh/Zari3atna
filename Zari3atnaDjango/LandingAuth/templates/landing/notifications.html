@@ -1,0 +1,27 @@
+<section class="dashboard-panel notification-panel" aria-label="Likes and comments on your posts">
+  {% if unread_count %}
+    <form method="post" action="{% url 'notification-action' %}">
+      {% csrf_token %}
+      <button class="text-button" type="submit" name="action" value="read-all">Mark all as read</button>
+    </form>
+  {% endif %}
+  {% for notice in notifications %}
+    <form class="notification-row{% if not notice.read_at %} is-unread{% endif %}" method="post" action="{% url 'notification-action' %}">
+      {% csrf_token %}
+      <button type="submit" name="notification" value="{{ notice.pk }}">
+        <span class="feature-icon"><i class="bi {% if notice.comment_id %}bi-chat-dots{% else %}bi-heart{% endif %}" aria-hidden="true"></i></span>
+        <span><strong>@{{ notice.actor_username }}</strong> {% if notice.comment_id %}commented on{% else %}liked{% endif %} your post{% if notice.post.title %} “{{ notice.post.title }}”{% endif %}.
+          <small>{{ notice.created_at|timesince }} ago{% if not notice.read_at %} · Unread{% endif %}</small>
+        </span>
+      </button>
+    </form>
+  {% empty %}
+    <p>New likes and comments on your posts will appear here.</p>
+  {% endfor %}
+  {% if notifications.has_other_pages %}
+    <nav class="feed-pagination" aria-label="More notifications">
+      {% if notifications.has_previous %}<a href="?tab=notifications&amp;page={{ notifications.previous_page_number }}">Newer notifications</a>{% endif %}
+      {% if notifications.has_next %}<a href="?tab=notifications&amp;page={{ notifications.next_page_number }}">Older notifications</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>

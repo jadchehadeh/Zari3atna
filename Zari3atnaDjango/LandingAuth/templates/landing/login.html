@@ -1,0 +1,26 @@
+{% extends 'landing/base.html' %}
+{% load static %}
+{% block title %}Log in — ZARI3ATNA Lebanon{% endblock %}
+{% block content %}
+<main id="main" class="shell signup-layout">
+  <aside class="signup-photo">
+    <img src="{% static 'assets/img/Green fingers.png' %}" alt="" width="500" height="1000">
+  </aside>
+  <section class="signup-content" aria-labelledby="login-title">
+    <h1 id="login-title">Log in.</h1>
+    <p class="auth-switch"><a href="{% url 'terms' %}" target="_blank" rel="noopener">Read the Terms and Conditions (opens in a new tab)</a></p>
+    <form class="signup-form" method="post" action="{% url 'sign-in' %}">
+      {% csrf_token %}
+      {% if post %}<input type="hidden" name="post" value="{{ post }}">{% endif %}
+      {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="field field-wide">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+      </div>
+      <button class="button" type="submit">Log in <i class="bi bi-arrow-up-right" aria-hidden="true"></i></button>
+    </form>
+    <p class="auth-switch">New to ZARI3ATNA Lebanon? <a href="{% url 'user-auth-registration' %}">Create an account</a></p>
+  </section>
+</main>
+{% endblock %}

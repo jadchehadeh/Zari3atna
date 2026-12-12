@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="ZARI3ATNA Lebanon is a social home for gardeners to learn how to plant, swap growing tips, ask questions, and follow their plants from seed to harvest. Developed by Jad Chehade.">
+  <title>{% block title %}ZARI3ATNA Lebanon — A social home for gardeners{% endblock %}</title>
+  <link rel="icon" href="{% static 'assets/img/icon/zari3atna favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/garden.css' %}">
+  {% block extra_styles %}{% endblock %}
+  <script defer src="{% static 'assets/js/garden.js' %}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {% block header %}
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{% url 'landing-page' %}"><span class="brand-mark"><img src="{% static 'assets/img/ZARI3ATNAAA.png' %}" alt="" width="500" height="500"></span><span>ZARI3ATNA <small>Lebanon</small></span></a>
+      <nav aria-label="Main navigation">
+        <a href="{% url 'landing-page' %}#features">Features</a>
+        <a href="{% url 'landing-page' %}#planner">Garden checklist</a>
+        <a href="{% url 'landing-page' %}#marketplace">Marketplace</a>
+      </nav>
+      <div class="header-actions">
+        {% if request.session.garden_account %}
+          <a class="button button-small" href="{% url 'account' %}">My account</a>
+        {% else %}
+          <a class="button button-small button-quiet" href="{% url 'sign-in' %}">Log in</a>
+          <a class="button button-small" href="{% url 'user-auth-registration' %}">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  {% endblock %}
+  {% block content %}{% endblock %}
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="{% url 'landing-page' %}"><span class="brand-mark"><img src="{% static 'assets/img/ZARI3ATNAAA.png' %}" alt="" width="500" height="500"></span><span>ZARI3ATNA <small>Lebanon</small></span></a>
+      <small>&copy; {% now "Y" %} ZARI3ATNA Lebanon</small>
+      <a class="footer-terms" href="{% url 'terms' %}">Terms and Conditions</a>
+      <small class="footer-credit">Developed by <strong>Jad Chehade</strong></small>
+    </div>
+  </footer>
+  {% block mobile_navigation %}{% endblock %}
+</body>
+</html>

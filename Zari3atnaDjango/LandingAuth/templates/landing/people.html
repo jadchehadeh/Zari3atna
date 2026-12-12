@@ -1,0 +1,33 @@
+{% extends 'landing/account.html' %}
+{% block title %}Find gardeners — ZARI3ATNA Lebanon{% endblock %}
+{% block content %}
+<main id="main" class="dashboard">
+  <section class="shell section social-page">
+    <nav class="feed-tabs social-nav" aria-label="Community navigation">
+      <a href="{% url 'account' %}"><i class="bi bi-house-door" aria-hidden="true"></i> Feed</a>
+      <a href="{% url 'people' %}" aria-current="page"><i class="bi bi-people" aria-hidden="true"></i> Gardeners</a>
+      <a href="{% url 'chat' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Chat</a>
+    </nav>
+    <h1>Find gardeners</h1>
+    <form class="dashboard-search people-search" method="get" action="{% url 'people' %}">
+      <label class="sr-only" for="people-query">Search by name or username</label>
+      <input id="people-query" name="q" type="search" value="{{ people_query }}" maxlength="100" placeholder="Search by name or @username">
+      <button aria-label="Search gardeners"><i class="bi bi-search" aria-hidden="true"></i></button>
+    </form>
+    {% if people_query %}<p class="people-results"><a href="{% url 'people' %}">Clear search</a></p>{% endif %}
+    <div class="people-grid">
+      {% for gardener in people %}
+        {% include 'landing/gardener_card.html' with origin='people' %}
+      {% empty %}
+        <p>{% if people_query %}No gardeners match this search.{% else %}Other gardeners will appear here as they join.{% endif %}</p>
+      {% endfor %}
+    </div>
+    {% if people.has_other_pages %}
+      <nav class="feed-pagination" aria-label="More gardeners">
+        {% if people.has_previous %}<a href="?q={{ people_query|urlencode }}&amp;page={{ people.previous_page_number }}">Previous</a>{% endif %}
+        {% if people.has_next %}<a href="?q={{ people_query|urlencode }}&amp;page={{ people.next_page_number }}">More gardeners</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

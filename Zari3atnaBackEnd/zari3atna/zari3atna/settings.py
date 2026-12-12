@@ -85,16 +85,24 @@ WSGI_APPLICATION = 'zari3atna.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 load_dotenv()
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DATABASE_NAME', 'zari3atna'), 
-        'USER': os.getenv('DATABASE_USER', 'postgres'), 
-        'PASSWORD': os.getenv('DATABASE_PASSWORD', 'admin'), 
-        'HOST': 'host.docker.internal',
-        'PORT': os.getenv('DATABASE_PORT', '5432'),
+if os.getenv('DATABASE_ENGINE', '').lower() == 'postgresql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('DATABASE_NAME', 'zari3atna'),
+            'USER': os.getenv('DATABASE_USER', 'postgres'),
+            'PASSWORD': os.getenv('DATABASE_PASSWORD', 'admin'),
+            'HOST': os.getenv('DATABASE_HOST', 'host.docker.internal'),
+            'PORT': os.getenv('DATABASE_PORT', '5432'),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 
